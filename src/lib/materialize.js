@@ -23,10 +23,6 @@ const toPosix = (p) => p.split(path.sep).join("/");
 const CORE_FILES = [
   { src: "src/MARCOS-AI-BOOTSTRAP.md", dest: "MARCOS-AI-BOOTSTRAP.md" },
   { src: "src/HUMAN.md", dest: "HUMAN.md" },
-  {
-    src: "src/documents/templates/plan-template.md",
-    dest: "documents/templates/plan-template.md",
-  },
 ];
 
 // The short block appended to a tool's instruction file. `ref` is the tool-

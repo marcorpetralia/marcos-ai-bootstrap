@@ -1,7 +1,7 @@
 ---
 name: infra-copilot
 description: Use for all infrastructure changes — Bicep templates, deployment pipeline YAML, IAC configuration. Never runs manual cloud CLI commands against shared environments. All changes go through files and pipelines.
-model: gpt-5.6-terra
+model: gpt-6.1-terra
 effort: high
 ---
 

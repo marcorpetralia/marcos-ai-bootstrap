@@ -31,7 +31,7 @@ Options:
   --dest <path>     Target directory (default: current working directory)
   --force           Overwrite files that already exist (default: skip existing files)
   --dry-run         Show what would be written without writing anything
-  --gitignore       Add materialised agents/skills/templates to .gitignore instead
+  --gitignore       Add materialised agents/skills to .gitignore instead
                      of tracking them, and skip wiring any instruction entry-point
                      (AGENTS.md, CLAUDE.md, .github/copilot-instructions.md)
   -h, --help        Show this help text

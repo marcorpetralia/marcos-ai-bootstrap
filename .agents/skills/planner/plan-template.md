@@ -15,7 +15,7 @@
 
 ### Cross-references
 
-<!-- Link related notes under agents/ and existing plans under documents/plans/. -->
+<!-- Link related notes under agents/ and existing plans in the plans directory. -->
 - <path or link>
 
 ## 3. Phases

@@ -1,6 +1,6 @@
 # Agent Rules
 
-This file is tool-agnostic and ships as `MARCOS-AI-BOOTSTRAP.md` at the repo root. Reference it from your AI tool's instruction entry-point (e.g. `CLAUDE.md` or `AGENTS.md` via `@MARCOS-AI-BOOTSTRAP.md`, or `.github/copilot-instructions.md` via `@../MARCOS-AI-BOOTSTRAP.md`) so these rules apply without overwriting instructions you already have. The `marcos-ai-bootstrap` CLI and the `initialize` skill append that reference for you (creating the entry-point file if it does not exist).
+This file is tool-agnostic and ships as `MARCOS-AI-BOOTSTRAP.md` at the repo root. Reference it from your AI tool's instruction entry-point (e.g. `CLAUDE.md` or `AGENTS.md` via `@MARCOS-AI-BOOTSTRAP.md`, or `.github/copilot-instructions.md` via `@../MARCOS-AI-BOOTSTRAP.md`) so these rules apply without overwriting instructions you already have. The `marcos-ai-bootstrap` CLI appends that reference for you (creating the entry-point file if it does not exist).
 
 The agent and skill files for your specific tool are materialised into the repository by the `marcos-ai-bootstrap` CLI (under `.claude/`, `.codex/`, `.github/`, or `.agents/`). This file is the tool-agnostic source of truth for the rules, the MCP server flow, and the canonical agent/skill roles.
 
@@ -24,7 +24,7 @@ MCP servers give the infra and planner agents authoritative, live access to the 
 
 Infer the project's platform footprint before installing anything. Inspect, in order:
 
-1. **Repository docs** — root `README.md`, service-level `README.md` files, `CLAUDE.md` / `AGENTS.md`, `docs/`, and `documents/plans/`. Look for named platforms and tooling (e.g. Azure, Cloudflare, AWS, GCP, GitHub, PostgreSQL, Stripe, Sentry).
+1. **Repository docs** — root `README.md`, service-level `README.md` files, `CLAUDE.md` / `AGENTS.md`, `docs/`, and the repo's plans directory. Look for named platforms and tooling (e.g. Azure, Cloudflare, AWS, GCP, GitHub, PostgreSQL, Stripe, Sentry).
 2. **IAC and config** — `*.bicep`, `*.tf`, `wrangler.toml`, `docker-compose*.yml`, pipeline YAML under `.github/workflows/` or `.azure/`, and environment-variable tables. These reveal the deploy targets an infra agent will touch.
 3. **Dependency manifests** — `package.json`, provider SDKs, and CLIs already vendored in the repo.
 
@@ -129,24 +129,24 @@ to `main`, never force-pushes, never `--no-verify`. For remote-repo targets it
 cannot edit locally, so it watches, diagnoses, and reports the fix back to the user.
 
 ### planner
-**Purpose:** Formalise the two-stage planning flow into a single command. Runs the `planner-discovery` agent (Stage 1: clarifying questions + outline), gates on explicit user approval, then runs the `planner` agent (Stage 2: full implementation plan written to `documents/plans/<YYYYMMDD>-<topic>.md`).
+**Purpose:** Formalise the two-stage planning flow into a single command. Runs the `planner-discovery` agent (Stage 1: clarifying questions + outline), gates on explicit user approval, then runs the `planner` agent (Stage 2: full implementation plan written to `<plans-dir>/<YYYYMMDD>-<topic>.md`, where `<plans-dir>` is found by searching the repo and confirmed with the user at the start of the run).
 **Pipeline:** `planner-discovery` → (user approval) → `planner`.
-**Guardrails:** Never implements or writes code. Stage 2 runs only after the user approves the Stage 1 outline. Only the `planner` agent writes to `documents/plans/`. Never asserts a requirement the user did not state — any inferred nonfunctional target (latency, throughput, scale, uptime, etc.) is recorded as a desired outcome in the plan's trailing Human Review section, never as a blocking acceptance criterion. Hands off to the `implement` skill for execution.
+**Guardrails:** Never implements or writes code. Stage 2 runs only after the user approves the Stage 1 outline. Only the `planner` agent writes plan files, and only into the user-confirmed plans directory. Never asserts a requirement the user did not state — any inferred nonfunctional target (latency, throughput, scale, uptime, etc.) is recorded as a desired outcome in the plan's trailing Human Review section, never as a blocking acceptance criterion. Hands off to the `implement` skill for execution.
 
 ### implement
-**Purpose:** Execute an existing plan from `documents/plans/` (path passed by the user, e.g. `documents/plans/20260622-ui-bugs.md`), dispatching each phase's agent(s) to the plan's designation and using the branch the plan names.
+**Purpose:** Execute an existing plan (path passed by the user, e.g. `<plans-dir>/20260622-ui-bugs.md`; if none is given, it searches for the plans directory and asks the user to confirm the plan), dispatching each phase's agent(s) to the plan's designation and using the branch the plan names.
 **Target resolution:** Required plan file path. Parses branch, phases, designated agent(s) per phase, parallelizability, files, tests to write, and acceptance criteria from the plan.
 **Pipeline:** Groups phases into batches — phases the plan marks mutually parallelizable (and that touch disjoint files) run concurrently within a batch; all others run alone. Within a phase, chained agents (e.g. code → test-runner → docs) run strictly in the order the plan lists them, each instructed to validate only with narrow/targeted tests for the files it touches. Once a phase's agents complete, the implement orchestrator itself — never a dispatched subagent — runs the full test suite before checking that phase's acceptance criteria and letting its batch advance.
 **Guardrails:** Never commits or pushes — agents edit files, the user commits. Never works on `main` (uses the plan's branch). Honours each phase's agent designation and order exactly; never batches phases the plan did not mark parallelizable, or phases with overlapping files even if marked parallelizable; stops the batch on any failed phase. Only the orchestrator runs the full test suite — every dispatched subagent is instructed to run narrow/targeted tests only, never the full suite.
 **Unverified assumptions:** an unstated assumption or an unconfirmed, non-blocking requirement (e.g. a performance target no one confirmed) surfacing mid-phase is not a failed acceptance criterion — the phase's agent implements the smallest change that satisfies what the user actually stated, logs the assumption as a note in the plan's Human Review section, and continues. Only genuine failures (broken code, failing tests, an explicitly stated acceptance criterion left unmet, or a phase that truly cannot proceed without missing information such as credentials) stop a batch. At the end of the run, the orchestrator compiles every logged note into one Human Review summary for the user — it never pauses mid-run to relitigate an assumption.
 
 ### initialize
-**Purpose:** One-time environment reconciliation. First ensures the tool's instruction file (`CLAUDE.md`, `AGENTS.md`, or `.github/copilot-instructions.md`) references the shipped `MARCOS-AI-BOOTSTRAP.md` rules — appending a short `@MARCOS-AI-BOOTSTRAP.md` include (never overwriting existing content), or creating the file if it does not exist. Discovers applicable MCP servers (via the MCP Servers discovery → policy-check → install flow) and, with user approval, installs and wires them into the `infra` and `planner` agents. Discovers where plan documents actually live in the repo and, after explicit user confirmation, wires the `planner`, `implement`, and `docs` agents/skills to that location. Scans the repository's history (past merged PRs, branch names, commit subjects, and any CONTRIBUTING / PR-template / commit-lint / release-automation config) and, after user confirmation, customises the `pull-request` skill's convention profile to match. Then always prompts the user, via a dropdown, to choose the model for each tier/role — pre-selecting the currently configured model when it is available, or the closest available match when it is not — and rewrites the agent files.
-**Pipeline:** rules-file include wiring → MCP discovery → user approval → install + wire agents → plans-location discovery → user confirmation → rewrite plan-location references → PR/commit-convention discovery → user confirmation → customise the `pull-request` skill → enumerate available models → user chooses model per tier/role (always) → rewrite agent files.
-**Guardrails:** Never commits or pushes. Only edits agent/skill files, the tool's instruction entry-point, and MCP config — never source code. Appends to (never clobbers) an existing instruction file. Never installs a policy-blocked or unapproved server. Never changes the plans location or `pull-request` conventions without explicit user confirmation. Idempotent for include wiring, MCP wiring, and the plans location; model selection is always offered, but keeping the current choice leaves files unchanged.
+**Purpose:** Two jobs only. (1) MCP discovery & wiring: runs the MCP Servers discovery → policy-check → install flow and, with user approval, installs the applicable servers and wires them into the `infra` and `planner` agents. (2) Model selection: prompts the user, via a dropdown, to choose the model for each tier/role (High / Standard / Fast) — pre-selecting the currently configured model when available, or the closest available match when not — and rewrites the agent files' `model:` values. It does not wire instruction files (the CLI does that on install), locate plans, or customise the `pull-request` skill.
+**Pipeline:** MCP discovery → policy check → user approval → install + wire agents → enumerate available models → user chooses model per tier/role (always) → rewrite agent files.
+**Guardrails:** Never commits or pushes. Only edits agent files and MCP config — never other skills, instruction files, or source code. Never installs a policy-blocked or unapproved server. Idempotent for MCP wiring; model selection is always offered, but keeping the current choice leaves files unchanged.
 
 ### pull-request
-**Purpose:** Open a pull request that follows THIS repository's contribution conventions — branch names, commit-message format, PR title, and PR body — defaulting to widely-used best practices (kebab-case typed branches, Conventional Commits) until the `initialize` skill customises the convention profile from the repo's own history. Prevents malformed PRs and, where release automation (e.g. release-please) is in use, the failure mode where a non-conventional commit lands on the default branch and the release is silently skipped.
+**Purpose:** Open a pull request that follows THIS repository's contribution conventions — branch names, commit-message format, PR title, and PR body — working out the rules on every run from the repo's own documentation (CONTRIBUTING, PR templates, commit-lint and release config) and commit/PR history, and falling back to widely-used best practices (kebab-case typed branches, Conventional Commits) only where both are silent. Prevents malformed PRs and, where release automation (e.g. release-please) is in use, the failure mode where a non-conventional commit lands on the default branch and the release is silently skipped.
 **Pipeline:** resolve the default branch → branch check (never the default branch) → validate/repair the branch name and commit subjects against the active convention → push → derive and validate a conventional PR title and body → `gh pr create` → report the PR URL and any repo-specific merge/release guidance.
 **Guardrails:** Never merges the PR — opening it is the final step; the user merges. Never pushes to or commits on the default branch. Force-pushes only to complete a reword/rebase the user explicitly approved. Never uses `--no-verify`.
 
@@ -203,7 +203,7 @@ Model tiers used below:
 
 ### planner
 **Tiers:** Standard (Stage 1) → High (Stage 2)
-**Purpose:** Creates structured, phased implementation plans in two gated stages. Writes the final plan to `documents/plans/`. Does not implement — requires explicit user approval between stages and before any code is written.
+**Purpose:** Creates structured, phased implementation plans in two gated stages. Writes the final plan to the plans directory, which it first searches for and then confirms with the user at the start of the run (never a hardcoded path). Does not implement — requires explicit user approval between stages and before any code is written.
 
 **Stage 1 — Discovery & Outline (Standard tier)**
 - Ask lots of clarifying questions — be exhaustive. The goal of Stage 1 is to find out everything about what the user has asked for: scope and boundaries, expected behaviour and edge cases, inputs and outputs, affected components, constraints, dependencies, and success criteria. Do not assume — surface every ambiguity and keep asking until nothing material about the task is left unknown.
@@ -213,7 +213,7 @@ Model tiers used below:
 - Stop and present the outline. Ask the user for explicit approval to proceed to Stage 2.
 
 **Stage 2 — Full Implementation Plan (High tier)**
-- Using the approved outline, produce a complete plan written to `documents/plans/<date>-<topic>.md`.
+- Using the approved outline, produce a complete plan written to `<plans-dir>/<date>-<topic>.md`, using the plan template shipped beside the planner skill.
 - Plan structure: Goal, Constraints, Phases (objective / agent(s) / files / tests / acceptance criteria), then a single Human Review section placed last (Open questions, Assumptions made, Risks) — see the "All human-facing content goes last" rule below.
 - Keep phases as small and tightly scoped as possible — one coherent outcome per phase.
 - For each phase that changes code, specify the smallest set of tests needed to cover the change.
@@ -230,7 +230,7 @@ Model tiers used below:
 - Never begin implementation.
 - Specify a branch name in the plan.
 - Prefer more, smaller phases over fewer large ones; only chain agents within a single phase when the work cannot be usefully split.
-- Cross-reference related notes in `agents/` or existing plans in `documents/plans/`.
+- Cross-reference related notes in `agents/` or existing plans in the plans directory.
 
 ### code
 **Tier:** Standard

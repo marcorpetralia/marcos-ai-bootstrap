@@ -20,7 +20,7 @@ Once the files are written:
 
 1. Confirm `MARCOS-AI-BOOTSTRAP.md`, `HUMAN.md`, and your tool's agent/skill files are present in the repo.
 2. Switch to your most capable model at medium effort using **`/model`** (e.g. an Opus-class model, as an interchangeable example — not a requirement)
-3. Run the **`/initialize`** skill once to reconcile MCP servers, plan-document location, and model IDs with your environment.
+3. Run the **`/initialize`** skill once to discover and wire MCP servers and choose the model for each agent tier.
 4. **`/clear`** — Clear the context window.
 5. use **`/model`** to switch your model to your most powerful model @ low effort (to save tokens)
 
@@ -28,6 +28,6 @@ Once the files are written:
 
 1. **`/planner`** — Give a basic outline of what you want to build. The agent asks clarifying questions and iterates until it has a complete plan for the feature, bugfix, or chore.
 2. **`/clear`** — Clear the context window.
-3. **`/implement`** — Paste the path to the plan that was created, e.g. `documents/plans/20260101-plan.md`.
-4. **`/pull-request`** — Open a pull request with Conventional Commit messages so the release-please workflow can cut a release once merged.
+3. **`/implement`** — Paste the path to the plan that was created, e.g. `<your-plans-dir>/20260101-plan.md`.
+4. **`/pull-request`** — Open a pull request; it works out your repo's branch/commit/PR rules from its docs and history each run (defaulting to Conventional Commits) so the release-please workflow can cut a release once merged.
 5. **`/watch-ci`** — Paste the PR or GitHub Actions run. It watches the build to make sure everything passes, fixing bugs in real time if needed.

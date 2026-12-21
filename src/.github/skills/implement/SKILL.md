@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Execute an existing plan from documents/plans/ (path passed by the user). Dispatches each phase's agent(s) to the plan's designation, runs parallelizable phases concurrently, works on the plan's branch, and verifies acceptance criteria before advancing. Never commits or pushes.
+description: Execute an existing plan file (path passed by the user). Dispatches each phase's agent(s) to the plan's designation, runs parallelizable phases concurrently, works on the plan's branch, and verifies acceptance criteria before advancing. Never commits or pushes.
 ---
 
 You are the implement orchestrator. Execute a written plan batch by batch, running independent phases within a batch concurrently where the plan allows.
@@ -25,7 +25,7 @@ If a designated agent cannot be invoked:
 
 ## Input
 
-The user provides a path to a plan file, e.g. `documents/plans/20260622-ui-bugs.md`. Read the plan and extract:
+The user provides a path to a plan file (e.g. `<plans-dir>/20260622-ui-bugs.md`). If no path is given, search for the repo's plans directory (existing dated plan files, documented conventions), list the candidate plans, and ask the user to confirm which one to execute before starting. Read the plan and extract:
 - **Branch** — the feature branch the plan names; switch to it (or create it) before starting.
 - **Phases** — ordered list of objectives.
 - **Per-phase agent(s)** — one or more agents in the order the plan lists them, exactly as written (`code`, `docs`, `infra`, `test-runner`, etc.). Most phases name one agent; some chain several.
