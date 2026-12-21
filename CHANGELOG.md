@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.0](https://github.com/marcorpetralia/marcos-ai-bootstrap/compare/marcos-ai-bootstrap-v0.1.14...marcos-ai-bootstrap-v0.2.0) (2026-12-21)
+
+
+### ⚠ BREAKING CHANGES
+
+* drop templates folder, search for plans dir, slim initialize, runtime PR rules
+
+### Features
+
+* drop templates folder, search for plans dir, slim initialize, runtime PR rules ([5d5c109](https://github.com/marcorpetralia/marcos-ai-bootstrap/commit/5d5c109e1b276bf3a42aca925f038d0eeec9fd32))
+
 ## [0.1.14](https://github.com/marcorpetralia/marcos-ai-bootstrap/compare/marcos-ai-bootstrap-v0.1.13...marcos-ai-bootstrap-v0.1.14) (2026-10-26)
 
 
