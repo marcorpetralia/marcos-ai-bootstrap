@@ -33,7 +33,7 @@ core files—`MARCOS-AI-BOOTSTRAP.md` and `HUMAN.md` (the full tool-agnostic rul
 the agent/skill files for whichever tool(s) you selected. It always wires the universal `AGENTS.md`
 entry-point with an `@MARCOS-AI-BOOTSTRAP.md` include, and also appends the tool-native include to
 your selected tool's instruction file (creating each only if absent, never overwriting existing content).
-The plan template ships inside each tool's `planner` skill folder (e.g. `.claude/skills/planner/plan-template.md`), so no extra top-level folders are created in your repo. Plans are not written to a hardcoded path: the planner agents/skills search for where your repo keeps plans and ask you to confirm the location at the start of each run.
+The planner's two templates (`outline-template.md` and `plan-template.md`) ship inside each tool's `planner` skill folder (e.g. `.claude/skills/planner/`), so no extra top-level folders are created in your repo. Plans are not written to a hardcoded path: the planner agents/skills search for where your repo keeps plans and ask you to confirm the location at the start of each run. `/planner` runs in three stages: a short human-readable outline (summary plus key elements with inputs, outputs and constraints), then an execution plan focused on phases, agents and parallelism, then a final read-only pass by a High-tier `plan-reviewer` agent that blocks implementation only on critical findings.
 
 Three skills are worth knowing about after install:
 
