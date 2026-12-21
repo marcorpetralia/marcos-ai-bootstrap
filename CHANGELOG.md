@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.1](https://github.com/marcorpetralia/marcos-ai-bootstrap/compare/marcos-ai-bootstrap-v0.2.0...marcos-ai-bootstrap-v0.2.1) (2026-12-21)
+
+
+### Features
+
+* add pr-review skill, review template and reviewer agent ([b4ea01a](https://github.com/marcorpetralia/marcos-ai-bootstrap/commit/b4ea01a5c2ee41394c81e353069940b7b6d32152))
+* add pr-review skill, review template and reviewer agent ([19e1668](https://github.com/marcorpetralia/marcos-ai-bootstrap/commit/19e1668170d44dc3fb57201571e01489f8e7de70))
+* **agents:** outline-first planning with a final plan-review pass ([8443723](https://github.com/marcorpetralia/marcos-ai-bootstrap/commit/844372387debe2ae22a964a865dbcaf11ae2bc20))
+* **agents:** outline-first planning with a final plan-review pass ([8dd56b1](https://github.com/marcorpetralia/marcos-ai-bootstrap/commit/8dd56b1ec9db7454e6e038f0789c7a6c92598d05))
+
 ## [0.2.0](https://github.com/marcorpetralia/marcos-ai-bootstrap/compare/marcos-ai-bootstrap-v0.1.14...marcos-ai-bootstrap-v0.2.0) (2026-12-21)
 
 
