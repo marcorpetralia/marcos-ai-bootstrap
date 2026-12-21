@@ -35,10 +35,11 @@ entry-point with an `@MARCOS-AI-BOOTSTRAP.md` include, and also appends the tool
 your selected tool's instruction file (creating each only if absent, never overwriting existing content).
 The plan template ships inside each tool's `planner` skill folder (e.g. `.claude/skills/planner/plan-template.md`), so no extra top-level folders are created in your repo. Plans are not written to a hardcoded path: the planner agents/skills search for where your repo keeps plans and ask you to confirm the location at the start of each run.
 
-Two skills are worth knowing about after install:
+Three skills are worth knowing about after install:
 
 - **`/initialize`** — run once. It does two things only: discovers applicable MCP servers (policy-checked, installed only with your approval) and wires them into the infra/planner agents, then lets you choose the model for each tier (High / Standard / Fast).
 - **`/pull-request`** — works out your PR rules on every run from your docs (CONTRIBUTING, PR templates, commit-lint/release config) and commit/PR history, falling back to typed kebab-case branches and Conventional Commits only where those are silent.
+- **`/pr-review`** — reviews a PR (current branch, number or URL) with the High-tier `reviewer` agent (Opus 5.5 on Claude Code). It asks multiple-choice clarifying questions only if needed, then exports a short Problem / Resolution review, using the template shipped at `<skills dir>/pr-review/review-template.md`, to `pr-review-<PR number>.md`. At the end it asks whether you want to post it as a review on the PR in GitHub (comment, request changes, or approve) and only does so if you say yes. It never merges.
 
 | Flag | Writes |
 |---|---|

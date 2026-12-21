@@ -50,6 +50,7 @@ Map each phase's designated agent(s) to the matching Claude Code agent(s). Do no
 | `log-reader` | `log-reader-claude` |
 | `triage` | `triage-claude` |
 | `investigate` | `investigate-claude` |
+| `reviewer` | `reviewer-claude` |
 
 ## Batching
 

@@ -29,5 +29,6 @@ Once the files are written:
 1. **`/planner`** — Give a basic outline of what you want to build. The agent asks clarifying questions and iterates until it has a complete plan for the feature, bugfix, or chore.
 2. **`/clear`** — Clear the context window.
 3. **`/implement`** — Paste the path to the plan that was created, e.g. `<your-plans-dir>/20260101-plan.md`.
-4. **`/pull-request`** — Open a pull request; it works out your repo's branch/commit/PR rules from its docs and history each run (defaulting to Conventional Commits) so the release-please workflow can cut a release once merged.
-5. **`/watch-ci`** — Paste the PR or GitHub Actions run. It watches the build to make sure everything passes, fixing bugs in real time if needed.
+4. **`/pr-review`** — Review a PR (optionally pass a number or URL); answer any multiple-choice questions, then take the exported `pr-review-<number>.md` and choose whether to post it as a review on the PR.
+5. **`/pull-request`** — Open a pull request; it works out your repo's branch/commit/PR rules from its docs and history each run (defaulting to Conventional Commits) so the release-please workflow can cut a release once merged.
+6. **`/watch-ci`** — Paste the PR or GitHub Actions run. It watches the build to make sure everything passes, fixing bugs in real time if needed.

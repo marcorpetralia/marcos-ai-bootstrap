@@ -150,6 +150,12 @@ cannot edit locally, so it watches, diagnoses, and reports the fix back to the u
 **Pipeline:** resolve the default branch → branch check (never the default branch) → validate/repair the branch name and commit subjects against the active convention → push → derive and validate a conventional PR title and body → `gh pr create` → report the PR URL and any repo-specific merge/release guidance.
 **Guardrails:** Never merges the PR — opening it is the final step; the user merges. Never pushes to or commits on the default branch. Force-pushes only to complete a reword/rebase the user explicitly approved. Never uses `--no-verify`.
 
+
+### pr-review
+**Purpose:** Review a pull request and export a short problem/resolution review. Delegates the assessment to the `reviewer` agent (High tier), which asks the user multiple-choice clarifying questions only if needed, then writes the review following the template shipped beside the skill (`pr-review/review-template.md`).
+**Target resolution:** Accepts nothing (current-branch PR), a PR number, or a PR URL.
+**Pipeline:** resolve the PR → `reviewer` → export to `pr-review-<PR number>.md` in the working directory and show it in the conversation → ask the user (multiple-choice) whether to post it as a review on the PR in GitHub.
+**Guardrails:** Posts to GitHub (comment, request changes, or approval) only when the user explicitly chooses to at the end of the run, and posts exactly the exported review. Never merges. Never edits code, commits, or pushes. Does not substitute for the `reviewer` agent when it is unavailable.
 ---
 
 ## Delivery Rules
@@ -315,3 +321,13 @@ Model tiers used below:
 - Produce a concise root-cause analysis and recommended fix strategy.
 - Stop before implementation — hand off to the code agent to apply the fix.
 - Do not implement the fix yourself.
+
+
+### reviewer
+**Tier:** High
+**Purpose:** Assesses a pull request and returns a short problem/resolution review in the shipped review template (`pr-review/review-template.md`). Asks multiple-choice clarifying questions only when an answer would change the review.
+**Rules:**
+- Never invoke another agent or spin up sub-agents of its own; only orchestrating skills delegate to agents. If this role's task needs another role's work, stop and hand back to the invoking skill or user instead of calling that agent directly.
+- Read-only: never edit files, commit, push, approve, comment on, or merge the PR.
+- Include only changes genuinely needed before merge; one or two sentences each for Problem and Resolution.
+- Never invent a requirement the user or repo did not state.
