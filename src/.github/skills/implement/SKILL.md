@@ -46,6 +46,7 @@ Map each phase's designated agent(s) to the matching Copilot CLI agent(s). Do no
 | `test-runner` | `test-runner-copilot` |
 | `explorer` | `explorer-copilot` |
 | `planner` | `planner-copilot` |
+| `reviewer` | `reviewer-copilot` |
 
 ## Batching
 

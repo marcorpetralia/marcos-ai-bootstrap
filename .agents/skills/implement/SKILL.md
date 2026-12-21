@@ -50,6 +50,7 @@ Map each phase's designated agent(s) to the matching Codex agent(s). Do not subs
 | `log-reader` | `log-reader-codex` |
 | `triage` | `triage-codex` |
 | `investigate` | `investigate-codex` |
+| `reviewer` | `reviewer-codex` |
 
 ## Batching
 

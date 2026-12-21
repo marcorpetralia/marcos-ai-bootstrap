@@ -143,3 +143,27 @@ test("pull-request skill derives conventions at runtime; initialize only does MC
   assert.ok(init.includes("Model selection"));
   assert.ok(init.includes("MCP server discovery"));
 });
+
+test("pr-review skill, template and reviewer agent ship for every tool", () => {
+  const dest = mkTmp();
+  materialize(["claude", "codex", "copilot"], { destRoot: dest });
+  const cases = [
+    { skills: ".claude/skills", agent: ".claude/agents/reviewer-claude.md", name: "reviewer-claude" },
+    { skills: ".agents/skills", agent: ".codex/agents/reviewer-codex.toml", name: "reviewer-codex" },
+    { skills: ".github/skills", agent: ".github/agents/reviewer-copilot.agent.md", name: "reviewer-copilot" },
+  ];
+  for (const c of cases) {
+    const skill = fs.readFileSync(path.join(dest, c.skills, "pr-review/SKILL.md"), "utf8");
+    assert.ok(skill.includes("Mandatory delegation contract"), `${c.skills} missing delegation contract`);
+    assert.ok(skill.includes(c.name), `${c.skills} skill must name ${c.name}`);
+    assert.ok(skill.includes("gh pr review"), `${c.skills} skill must offer to post the review`);
+    assert.ok(/only after the user explicitly chooses/.test(skill), `${c.skills} must gate posting on user choice`);
+    const tpl = fs.readFileSync(path.join(dest, c.skills, "pr-review/review-template.md"), "utf8");
+    assert.ok(tpl.includes("Problem:") && tpl.includes("Resolution:"));
+    const agent = fs.readFileSync(path.join(dest, c.agent), "utf8");
+    assert.ok(agent.includes(`${c.skills}/pr-review/review-template.md`));
+    assert.ok(agent.includes("multiple-choice"));
+  }
+  const claudeAgent = fs.readFileSync(path.join(dest, cases[0].agent), "utf8");
+  assert.ok(claudeAgent.includes("model: claude-opus-5-5"));
+});
