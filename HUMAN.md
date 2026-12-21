@@ -26,7 +26,7 @@ Once the files are written:
 
 ## Basic workflow
 
-1. **`/planner`** — Give a basic outline of what you want to build. The agent asks clarifying questions and iterates until it has a complete plan for the feature, bugfix, or chore.
+1. **`/planner`** — Give a basic outline of what you want to build. The agent confirms where plans live, asks clarifying questions, and writes a short outline file (summary plus key elements with inputs, outputs and constraints) for you to approve. It then writes the execution plan (phases, agents, parallelism) for you to approve, and finally a high-powered reviewer makes one last check: it stops implementation only for critical issues and otherwise asks whether you want minor ones fixed.
 2. **`/clear`** — Clear the context window.
 3. **`/implement`** — Paste the path to the plan that was created, e.g. `<your-plans-dir>/20260101-plan.md`.
 4. **`/pr-review`** — Review a PR (optionally pass a number or URL); answer any multiple-choice questions, then take the exported `pr-review-<number>.md` and choose whether to post it as a review on the PR.

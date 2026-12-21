@@ -129,9 +129,10 @@ to `main`, never force-pushes, never `--no-verify`. For remote-repo targets it
 cannot edit locally, so it watches, diagnoses, and reports the fix back to the user.
 
 ### planner
-**Purpose:** Formalise the two-stage planning flow into a single command. Runs the `planner-discovery` agent (Stage 1: clarifying questions + outline), gates on explicit user approval, then runs the `planner` agent (Stage 2: full implementation plan written to `<plans-dir>/<YYYYMMDD>-<topic>.md`, where `<plans-dir>` is found by searching the repo and confirmed with the user at the start of the run).
-**Pipeline:** `planner-discovery` → (user approval) → `planner`.
-**Guardrails:** Never implements or writes code. Stage 2 runs only after the user approves the Stage 1 outline. Only the `planner` agent writes plan files, and only into the user-confirmed plans directory. Never asserts a requirement the user did not state — any inferred nonfunctional target (latency, throughput, scale, uptime, etc.) is recorded as a desired outcome in the plan's trailing Human Review section, never as a blocking acceptance criterion. Hands off to the `implement` skill for execution.
+**Purpose:** Three-stage planning flow in a single command. Stage 1: `planner-discovery` confirms the plans directory with the user, asks clarifying questions, and writes a short human-readable outline (`<plans-dir>/<YYYYMMDD>-<topic>-outline.md`: summary of the overall solution, then each key element with its Inputs, Outputs and Constraints). Stage 2: `planner` writes the execution plan (`<plans-dir>/<YYYYMMDD>-<topic>.md`) covering only how the work gets done and how agents parallelize it. Stage 3: after the user approves the plan, `plan-reviewer` makes a final pass.
+**Pipeline:** `planner-discovery` → (user approval) → `planner` → (user approval) → `plan-reviewer` → hand off to `implement`.
+**Final review:** `CLEAN` — proceed. `CRITICAL` — stop before implementation, report, and offer (multiple-choice) to send the findings back to `planner` for a fix and one re-review. `MINOR` — implementation may proceed; report the findings and ask whether to fix them; if yes, send them back to `planner` to revise the plan in place, if no, leave the plan unchanged.
+**Guardrails:** Never implements or writes code. Each stage runs only after the user approves the previous one. Only `planner-discovery` writes the outline and only `planner` writes the plan, both only into the user-confirmed plans directory; `plan-reviewer` is read-only. Never asserts a requirement the user did not state — any inferred nonfunctional target (latency, throughput, scale, uptime, etc.) is recorded as a desired outcome in the plan's trailing Human Review section, never as a blocking acceptance criterion. Hands off to the `implement` skill for execution.
 
 ### implement
 **Purpose:** Execute an existing plan (path passed by the user, e.g. `<plans-dir>/20260622-ui-bugs.md`; if none is given, it searches for the plans directory and asks the user to confirm the plan), dispatching each phase's agent(s) to the plan's designation and using the branch the plan names.
@@ -208,35 +209,32 @@ Model tiers used below:
 ---
 
 ### planner
-**Tiers:** Standard (Stage 1) → High (Stage 2)
-**Purpose:** Creates structured, phased implementation plans in two gated stages. Writes the final plan to the plans directory, which it first searches for and then confirms with the user at the start of the run (never a hardcoded path). Does not implement — requires explicit user approval between stages and before any code is written.
+**Tiers:** Standard (Stage 1, as `planner-discovery`) → High (Stage 2, as `planner`)
+**Purpose:** Plans in two gated stages, each producing a file in the user-confirmed plans directory (found by searching the repo, never a hardcoded path). Does not implement.
 
-**Stage 1 — Discovery & Outline (Standard tier)**
-- Ask lots of clarifying questions — be exhaustive. The goal of Stage 1 is to find out everything about what the user has asked for: scope and boundaries, expected behaviour and edge cases, inputs and outputs, affected components, constraints, dependencies, and success criteria. Do not assume — surface every ambiguity and keep asking until nothing material about the task is left unknown.
-- Never invent or assert a requirement the user did not state — this includes implicit nonfunctional targets (latency, throughput, scale, uptime, etc.) that seem "obviously" desirable. If such a property seems relevant, raise it as an explicit open question rather than assuming an answer.
-- Explore the codebase and any relevant context.
-- Produce a concise outline: goal, high-level phases, open questions.
-- Stop and present the outline. Ask the user for explicit approval to proceed to Stage 2.
+**Stage 1 — Outline (`planner-discovery`)**
+- Confirm the plans directory, explore the codebase read-only, and ask clarifying questions until nothing material is unknown.
+- Write a short, plain-language outline (template shipped beside the planner skill): a summary of the overall solution, then each key element with its Inputs, Outputs and Constraints, then open questions. No file lists, phases or agent assignments.
+- Never invent a requirement the user did not state; raise implicit nonfunctional targets as open questions.
 
-**Stage 2 — Full Implementation Plan (High tier)**
-- Using the approved outline, produce a complete plan written to `<plans-dir>/<date>-<topic>.md`, using the plan template shipped beside the planner skill.
-- Plan structure: Goal, Constraints, Phases (objective / agent(s) / files / tests / acceptance criteria), then a single Human Review section placed last (Open questions, Assumptions made, Risks) — see the "All human-facing content goes last" rule below.
-- Keep phases as small and tightly scoped as possible — one coherent outcome per phase.
-- For each phase that changes code, specify the smallest set of tests needed to cover the change.
-- Every acceptance criterion must be a requirement the user explicitly stated or one strictly implied by the task. Never encode an inferred, unconfirmed property (a latency bound, a scale target, a specific UX choice, etc.) as a blocking acceptance criterion — record it instead as an assumption in the Human Review section, phrased as a *desired* outcome, not a requirement.
-- State explicitly, per phase, that its agent(s) run only narrow/targeted tests for the files they touch — never the full test suite. Full-suite validation happens once, after the phase's agents complete, and is the implementing orchestrator's job, not any phase agent's.
-- Identify phases with no shared files or ordering dependency and mark them as parallelizable.
-- A phase may chain multiple agents in sequence (e.g. code → test-runner → docs) when the hand-off is immediate and splitting would break an atomic unit of work; otherwise prefer separate phases.
-- Stop and present the plan. Ask the user for explicit approval before any implementation begins.
-
-**All human-facing content goes last:** every section that asks something of a human — open questions and unconfirmed assumptions — belongs in one "Human Review" section at the very end of the plan, after Risks. Nothing earlier in the plan (Goal, Constraints, Phases) should require a mid-implementation decision from the user; if a phase truly cannot proceed without one, that is the rare exception, not the default.
+**Stage 2 — Execution plan (`planner`)**
+- From the approved outline, write the plan using the shipped plan template: how the work gets done — ordered phases, agent(s), files, tests, acceptance criteria — and which phases run in parallel so the work finishes as fast as possible. Link to the outline rather than restating it.
+- Small, tightly scoped phases; smallest set of tests per code phase; phase agents run only narrow/targeted tests (the implementing orchestrator runs the full suite after each phase).
+- Acceptance criteria are only what the user stated or the task strictly implies; inferred properties go in the trailing Human Review section as desired outcomes.
+- All human-facing content (open questions, assumptions, risks) goes in the single Human Review section at the end.
 
 **Rules:**
 - Never invoke another agent or spin up sub-agents of its own; only orchestrating skills delegate to agents. If this role's task needs another role's work, stop and hand back to the invoking skill or user instead of calling that agent directly.
-- Never begin implementation.
-- Specify a branch name in the plan.
-- Prefer more, smaller phases over fewer large ones; only chain agents within a single phase when the work cannot be usefully split.
-- Cross-reference related notes in `agents/` or existing plans in the plans directory.
+- Never begin implementation. Specify a feature branch in the plan.
+- When the invoking skill sends back review findings, revise the plan in place to address exactly those findings.
+
+### plan-reviewer
+**Tier:** High
+**Purpose:** Final pass over an approved implementation plan. Finds obvious holes or issues and classifies each as CRITICAL (implementing as written would fail, break something, or build the wrong thing) or MINOR (safe to proceed).
+**Rules:**
+- Never invoke another agent or spin up sub-agents of its own; only orchestrating skills delegate to agents. If this role's task needs another role's work, stop and hand back to the invoking skill or user instead of calling that agent directly.
+- Read-only: never edit the plan or any other file.
+- Report genuine problems only; return a `CLEAN`, `MINOR` or `CRITICAL` verdict plus one line per finding.
 
 ### code
 **Tier:** Standard

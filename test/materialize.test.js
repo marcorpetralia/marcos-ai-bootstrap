@@ -167,3 +167,26 @@ test("pr-review skill, template and reviewer agent ship for every tool", () => {
   const claudeAgent = fs.readFileSync(path.join(dest, cases[0].agent), "utf8");
   assert.ok(claudeAgent.includes("model: claude-opus-5-5"));
 });
+
+test("planner ships outline + plan templates and a final plan-reviewer stage for every tool", () => {
+  const dest = mkTmp();
+  materialize(["claude", "codex", "copilot"], { destRoot: dest });
+  const cases = [
+    { skills: ".claude/skills", reviewer: ".claude/agents/plan-reviewer-claude.md", s: "claude" },
+    { skills: ".agents/skills", reviewer: ".codex/agents/plan-reviewer-codex.toml", s: "codex" },
+    { skills: ".github/skills", reviewer: ".github/agents/plan-reviewer-copilot.agent.md", s: "copilot" },
+  ];
+  for (const c of cases) {
+    const outline = fs.readFileSync(path.join(dest, c.skills, "planner/outline-template.md"), "utf8");
+    for (const k of ["Inputs:", "Outputs:", "Constraints:"]) assert.ok(outline.includes(k), `${c.skills} outline missing ${k}`);
+    const skill = fs.readFileSync(path.join(dest, c.skills, "planner/SKILL.md"), "utf8");
+    assert.ok(skill.includes(`plan-reviewer-${c.s}`), `${c.skills} planner skill must use plan-reviewer`);
+    for (const v of ["CLEAN", "CRITICAL", "MINOR"]) assert.ok(skill.includes(v), `${c.skills} skill missing ${v}`);
+    const reviewer = fs.readFileSync(path.join(dest, c.reviewer), "utf8");
+    assert.ok(reviewer.includes("Read-only"));
+    const discovery = fs.readdirSync(path.join(dest, path.dirname(c.reviewer))).find((f) => f.startsWith("planner-discovery"));
+    const d = fs.readFileSync(path.join(dest, path.dirname(c.reviewer), discovery), "utf8");
+    assert.ok(d.includes(`${c.skills}/planner/outline-template.md`));
+  }
+  assert.ok(fs.readFileSync(path.join(dest, cases[0].reviewer), "utf8").includes("model: claude-opus-5-5"));
+});

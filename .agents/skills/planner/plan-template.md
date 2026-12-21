@@ -1,96 +1,55 @@
 # <Plan title>
 
 **Date:** <YYYY-MM-DD>
-**Branch:** <type/YYYYMMDD-topic-slug>
-**Mode:** <planning mode / stage>
+**Branch:** <type/YYYYMMDD-topic-slug> (never main)
+**Outline:** <path to the approved outline>
 
-## 1. Goal
+## Execution overview
 
-<!-- One paragraph describing what success looks like when this plan is complete. -->
+<!-- 2-4 lines: how the work is split into waves and which phases run in parallel. -->
+- Wave 1: <Phase 1, Phase 2 (parallel)>
+- Wave 2: <Phase 3>
 
-## 2. Constraints
-
-<!-- Bullet list of guardrails, dependencies, deadlines, and the feature branch name. Never commit to main. -->
-- <constraint>
-
-### Cross-references
-
-<!-- Link related notes under agents/ and existing plans in the plans directory. -->
-- <path or link>
-
-## 3. Phases
+## Phases
 
 <!--
-Ordered phases. Duplicate the block below per phase. Name specific -copilot/-claude/-codex
-custom agents. Keep phases small and tightly scoped — one coherent outcome per phase, not a
-bundle of unrelated changes. Mark phases that touch disjoint files with no ordering dependency
-as parallelizable so they can run concurrently. A phase may chain multiple agents in sequence
-(e.g. code → test-runner → docs) only when the hand-off is immediate and splitting would break
-an atomic unit of work — otherwise prefer separate phases. Every phase's agent(s) run only
-narrow/targeted tests for the files they touch — never the full test suite; the full suite is
-run once, after the phase's agents complete, by the implementing orchestrator itself.
+Duplicate the block per phase. Small phases, one outcome each. Mark phases with disjoint files and
+no ordering dependency as parallelizable. Chain agents only when the hand-off is immediate. Phase
+agents run only narrow/targeted tests; the implementing orchestrator runs the full suite after each
+phase. Acceptance criteria must be user-stated or strictly implied - never inferred.
 -->
 
-### Phase 1 — <title>
+### Phase 1 - <title>
 
-**Objective:** <what this phase achieves — keep it to one coherent outcome>
-
-**Parallelizable with:** <Phase N, Phase M | none — depends on Phase X>
-
-**Agents:** <ordered list if more than one, e.g. code-copilot → test-runner-copilot | docs-copilot>
-
-**Files to change:**
+**Objective:** <one coherent outcome>
+**Agents:** <ordered, e.g. code-codex -> test-runner-codex>
+**Parallel with:** <Phase N | none - after Phase X>
+**Files:**
 - <path>
 
-**Tests to write (smallest set covering the change; phase agent(s) run these and other narrow/targeted checks only — never the full suite, which the orchestrator runs after this phase):**
+**Tests (narrow only):**
 - <test> | none needed
 
-**Design:** <!-- optional: fenced code snippets for load-bearing changes -->
+**Design:** <!-- optional: snippet for a load-bearing change -->
 
 **Acceptance criteria:**
-<!-- Every criterion here must be a requirement the user explicitly stated, or one strictly implied
-by the task. Never encode an inferred, unconfirmed property (a latency bound, a scale target, a
-specific UX choice, etc.) as a blocking acceptance criterion — record it as an assumption in
-Human Review below instead, phrased as a desired outcome, not a requirement. -->
 - <verifiable outcome>
 
-## 4. Implementation notes
+## Implementation notes
 
-<!--
-Filled in during execution, not during planning. If an implementing agent discovers an unstated
-assumption, an ambiguity, or an unverified/unconfirmed requirement (e.g. a performance target no
-one actually confirmed), it does not pause the phase to ask — it proceeds with the most
-conservative interpretation that satisfies what the user actually stated, and appends a note here.
-Only a genuine failure (broken code, failing tests, an explicitly stated acceptance criterion left
-unmet, or missing information the phase truly cannot proceed without) stops a phase.
--->
-- <note, or leave empty if none arose>
+<!-- Filled in during execution: unstated assumptions or ambiguities an agent resolved conservatively. -->
+- <note, or leave empty>
 
-## 5. Human Review
+## Human Review
 
-<!--
-Everything a human needs to weigh in on lives here, and only here, at the end of the plan. Nothing
-above this section should require the user's input mid-implementation. This section is read once,
-after planning (Open questions, Risks) and again after implementation (Assumptions made) — it is
-never a mid-run blocker.
--->
+<!-- The only place a human is asked for input. Nothing above should need a mid-run decision. -->
 
 ### Open questions
-
-<!-- Anything still needing user input before implementation begins. -->
 - <question>
 
-### Assumptions made (unconfirmed)
-
-<!--
-Anything the planner or an implementing agent inferred rather than the user stating it outright —
-phrased as a desire, not a requirement. Populated during planning and appended to during
-implementation (mirrors "Implementation notes" above). Never treat an entry here as met/unmet;
-it is a flag for the user to confirm or reject, not a pass/fail gate.
--->
-- <assumption> — treated as: desired, not required, until confirmed
+### Assumptions (unconfirmed)
+<!-- Phrased as desired outcomes, not requirements. -->
+- <assumption>
 
 ### Risks
-
-<!-- Known unknowns or risky assumptions. -->
 - <risk>
