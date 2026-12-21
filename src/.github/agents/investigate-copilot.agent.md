@@ -1,7 +1,7 @@
 ---
 name: investigate-copilot
 description: Stage 2 of the bug fix pipeline. Analyzes diagnostics from log-reader-copilot, explores affected code, and pinpoints root cause. Does NOT implement — hands off to code-copilot agent for the fix.
-model: gpt-5.6-sol
+model: gpt-6.2-sol
 effort: medium
 ---
 

@@ -28,18 +28,21 @@ npx marcos-ai-bootstrap --claude --codex # combine any subset
 npx marcos-ai-bootstrap --all            # every tool at once
 ```
 
-Run it from the root of the repository you want to bootstrap. It writes three always-present
-core files—`MARCOS-AI-BOOTSTRAP.md`, `HUMAN.md` (the full tool-agnostic rules + human guide), and
-`documents/templates/plan-template.md` (an empty scaffold for future implementation plans)—alongside
+Run it from the root of the repository you want to bootstrap. It writes two always-present
+core files—`MARCOS-AI-BOOTSTRAP.md` and `HUMAN.md` (the full tool-agnostic rules + human guide)—alongside
 the agent/skill files for whichever tool(s) you selected. It always wires the universal `AGENTS.md`
 entry-point with an `@MARCOS-AI-BOOTSTRAP.md` include, and also appends the tool-native include to
 your selected tool's instruction file (creating each only if absent, never overwriting existing content).
-The Stage-2 planner agents
-(planner-copilot, planner-claude, planner-codex) read the plan template before writing plans.
+The plan template ships inside each tool's `planner` skill folder (e.g. `.claude/skills/planner/plan-template.md`), so no extra top-level folders are created in your repo. Plans are not written to a hardcoded path: the planner agents/skills search for where your repo keeps plans and ask you to confirm the location at the start of each run.
+
+Two skills are worth knowing about after install:
+
+- **`/initialize`** — run once. It does two things only: discovers applicable MCP servers (policy-checked, installed only with your approval) and wires them into the infra/planner agents, then lets you choose the model for each tier (High / Standard / Fast).
+- **`/pull-request`** — works out your PR rules on every run from your docs (CONTRIBUTING, PR templates, commit-lint/release config) and commit/PR history, falling back to typed kebab-case branches and Conventional Commits only where those are silent.
 
 | Flag | Writes |
 |---|---|
-| _(always)_ | `MARCOS-AI-BOOTSTRAP.md`, `HUMAN.md`, `documents/templates/plan-template.md`, and `AGENTS.md` (the universal entry-point, append `@MARCOS-AI-BOOTSTRAP.md` include) |
+| _(always)_ | `MARCOS-AI-BOOTSTRAP.md`, `HUMAN.md`, and `AGENTS.md` (the universal entry-point, append `@MARCOS-AI-BOOTSTRAP.md` include) |
 | `--claude` | `.claude/agents/*.md`, `.claude/skills/**/SKILL.md`, `CLAUDE.md` (append `@MARCOS-AI-BOOTSTRAP.md` include) |
 | `--codex` | `.codex/agents/*.toml`, `.agents/skills/**/SKILL.md` (Codex reads the always-written `AGENTS.md`) |
 | `--copilot` | `.github/agents/*.agent.md`, `.github/skills/**/SKILL.md`, `.github/copilot-instructions.md` (append `@../MARCOS-AI-BOOTSTRAP.md` include) |
@@ -52,7 +55,7 @@ The Stage-2 planner agents
 | `--dest <path>` | Target directory (default: current working directory) |
 | `--force` | Overwrite files that already exist (default: skip existing files) |
 | `--dry-run` | Print what would be written without touching disk |
-| `--gitignore` | Add the materialised agents/skills/templates to `.gitignore` instead of tracking them, and skip wiring any instruction entry-point (`AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`) |
+| `--gitignore` | Add the materialised agents/skills to `.gitignore` instead of tracking them, and skip wiring any instruction entry-point (`AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`) |
 | `-h`, `--help` | Show usage |
 
 Existing files are never clobbered unless you pass `--force`, so it's safe to re-run
@@ -82,12 +85,11 @@ marcos-ai-bootstrap --all
 
 **Shipped source of truth files (in `src/`):**
 - `src/MARCOS-AI-BOOTSTRAP.md`, `src/HUMAN.md` — canonical agent network and human workflow rules.
-- `src/documents/templates/plan-template.md` — canonical plan template scaffold.
 - `src/.claude/agents/`, `src/.claude/skills/`, `src/.codex/agents/`, `src/.codex/`, `src/.github/agents/`, `src/.github/skills/`, `src/.agents/skills/` — tool agent/skill template files materialised by the CLI.
 
 **Self-hosted copies (repo root) — NOT published to npm:**
 - `MARCOS-AI-BOOTSTRAP.md`, `HUMAN.md` (repo root) — this repository's own self-hosted rules copies, used by the agent network running against this repo. The root `AGENTS.md`, `CLAUDE.md`, and `.github/copilot-instructions.md` are thin entry-points that `@`-include `MARCOS-AI-BOOTSTRAP.md`.
-- `documents/templates/plan-template.md`, `.claude/`, `.codex/`, `.github/agents/`, `.github/skills/`, `.agents/skills/` — regenerated from `src/` for this repo's own agents (not shipped).
+- `.claude/`, `.codex/`, `.github/agents/`, `.github/skills/`, `.agents/skills/` — regenerated from `src/` for this repo's own agents (not shipped).
 - `.github/workflows/` — this repo's own CI/CD; not shipped.
 
 **Tooling:**

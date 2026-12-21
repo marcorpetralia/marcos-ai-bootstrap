@@ -9,12 +9,11 @@ const { materialize, CORE_FILES } = require("../src/lib/materialize");
 
 const mkTmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "aib-test-"));
 
-test("CORE_FILES maps the three shipped source-of-truth files", () => {
+test("CORE_FILES maps the two shipped source-of-truth files", () => {
   const dests = CORE_FILES.map((f) => f.dest);
   assert.deepEqual(dests, [
     "MARCOS-AI-BOOTSTRAP.md",
     "HUMAN.md",
-    "documents/templates/plan-template.md",
   ]);
 });
 
@@ -25,7 +24,7 @@ test("dry-run reports expected files and writes nothing", () => {
   for (const expected of [
     "MARCOS-AI-BOOTSTRAP.md",
     "HUMAN.md",
-    "documents/templates/plan-template.md",
+    ".claude/skills/planner/plan-template.md",
     "AGENTS.md",
     ".claude/skills/watch-ci/SKILL.md",
   ]) {
@@ -74,7 +73,6 @@ test("--gitignore skips entry-point wiring and writes ignore patterns instead", 
   for (const expected of [
     "MARCOS-AI-BOOTSTRAP.md",
     "HUMAN.md",
-    "documents/templates/plan-template.md",
     ".claude/agents/",
     ".claude/skills/",
   ]) {
@@ -103,4 +101,45 @@ test("--gitignore is idempotent and extends existing .gitignore on re-run with m
     1,
     "marker heading must not be duplicated"
   );
+});
+
+test("plan template ships inside each tool's planner skill folder, not a top-level documents/ dir", () => {
+  const dest = mkTmp();
+  materialize(["claude", "codex", "copilot"], { destRoot: dest });
+  for (const rel of [
+    ".claude/skills/planner/plan-template.md",
+    ".agents/skills/planner/plan-template.md",
+    ".github/skills/planner/plan-template.md",
+  ]) {
+    assert.ok(fs.existsSync(path.join(dest, rel)), `missing ${rel}`);
+  }
+  assert.ok(!fs.existsSync(path.join(dest, "documents")), "must not create documents/");
+});
+
+test("planner agents and skills reference no hardcoded plans path", () => {
+  const dest = mkTmp();
+  materialize(["claude", "codex", "copilot"], { destRoot: dest });
+  const walk = (d) =>
+    fs.readdirSync(d, { withFileTypes: true }).flatMap((e) =>
+      e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]
+    );
+  for (const f of walk(dest)) {
+    const txt = fs.readFileSync(f, "utf8");
+    assert.ok(!txt.includes("documents/plans"), `${f} hardcodes documents/plans`);
+    assert.ok(!txt.includes("documents/templates"), `${f} references documents/templates`);
+  }
+});
+
+test("pull-request skill derives conventions at runtime; initialize only does MCP wiring and model selection", () => {
+  const dest = mkTmp();
+  materialize(["claude"], { destRoot: dest });
+  const pr = fs.readFileSync(path.join(dest, ".claude/skills/pull-request/SKILL.md"), "utf8");
+  assert.ok(!pr.includes("CONVENTIONS:START"));
+  assert.ok(pr.includes("Discover the conventions"));
+  const init = fs.readFileSync(path.join(dest, ".claude/skills/initialize/SKILL.md"), "utf8");
+  for (const gone of ["Documentation location", "CONVENTIONS", "Rules-file include"]) {
+    assert.ok(!init.includes(gone), `initialize still mentions ${gone}`);
+  }
+  assert.ok(init.includes("Model selection"));
+  assert.ok(init.includes("MCP server discovery"));
 });
